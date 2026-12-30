@@ -360,3 +360,19 @@ commits = ["fa6c404a6009fd1005f6adf0cef3dcbf929c4293"]
 deps = ["t8112-dcpext-deep-veto"]
 why = "Comment only: the display veto's comment said a monitor in standby keeps the route; a USB-C monitor switched off with its button left the port on a J415, and the sleep stayed deep. The comment says so, as the veto's commit message does"
 upstream = "folds into the veto when it goes upstream"
+
+[[carry]]
+ours = "j415-charger-deep-veto"
+commit = "1ebfc17e5ac73af878135ddc292f47deac9a340f"
+commits = ["1ebfc17e5ac73af878135ddc292f47deac9a340f"]
+deps = ["j415-deep-13-5"]
+why = "15-inch M2 MacBook Air (J415) on the 13.5 stub: on MagSafe the charger stopped supplying the Mac about 2 s into each deep sleep we tried and its return woke it, with or without SSPS on that port. With apple,charger-lost-in-deep-sleep on the MagSafe controller (13.5 tree only; the 27.2 tree deletes it), a charger supplying the Mac through that port turns the sleep into s2idle before the freeze, as an attached display does. A charger pulled during that sleep leaves it in s2idle until it ends; one plugged in during a lid-closed deep sleep isn't covered"
+upstream = "aurora-silicon/linux with the J415 results; drops when upstream has an equivalent veto or the drop's cause is fixed"
+
+[[carry]]
+ours = "j314c-charger-deep-veto"
+commit = "a0b88a2c11b1e45bfbf7140ed9df388c0257f639"
+commits = ["a0b88a2c11b1e45bfbf7140ed9df388c0257f639"]
+deps = ["t6001-j314c-sleep-tested", "j415-charger-deep-veto"]
+why = "14-inch M1 Max MacBook Pro (J314c), deep sleep by default with omarchy-mac on this release: on MagSafe with the battery full, each deep sleep we tried woke about 3 s in (USB-C_plug), as on J415. With apple,charger-lost-in-deep-sleep on its MagSafe controller (hpm5), a charger supplying the Mac through that port turns the sleep into s2idle before the freeze; s2idle kept the charger and ran to its alarm. On battery nothing changes. A charger plugged in during a deep sleep isn't covered (a dark wake re-enters deep without asking the veto)"
+upstream = "aurora-silicon/linux with the J314c results, after the J415 veto; drops when upstream has an equivalent veto or the drop's cause is fixed"
