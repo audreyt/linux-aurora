@@ -107,7 +107,8 @@ fn decode(handle: &[u8; HANDLE], len: u32) -> Result<(&[u8], u8)> {
     Ok((&handle[HEADER..len], handle[5]))
 }
 
-// Called from key_ioctl, inside key_device::Call, after its shutdown check.
+// Called from key_ioctl, inside key_device::Call, after its shutdown and
+// failed-context checks.
 pub(super) fn ioctl(sep: &SepData, cmd: u32, user: UserPtr) -> Result {
     if !supported(sep) {
         return Err(EOPNOTSUPP);
@@ -115,9 +116,11 @@ pub(super) fn ioctl(sep: &SepData, cmd: u32, user: UserPtr) -> Result {
     if sep.suspending.load(Relaxed) {
         return Err(EBUSY);
     }
-    may_create_machine_key(crate::shim::capable_admin(), crate::shim::current_euid())?;
     match cmd {
         CREATE => {
+            // Only making a machine-identity key is reserved to root, as for
+            // SEP_KEY_CREATE; PUBLIC and SIGN follow the device node's access.
+            may_create_machine_key(crate::shim::capable_admin(), crate::shim::current_euid())?;
             let mut req = read_user_boxed::<Key>(user)?;
             if req.handle_len != 0 || req.flags & !CREATE_BIOMETRY_CURRENT_SET != 0 {
                 return Err(EINVAL);

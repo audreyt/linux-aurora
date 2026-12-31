@@ -2657,11 +2657,11 @@ impl SepData {
         if self.shutting_down.load(Relaxed) {
             return Err(ENODEV);
         }
-        if mldsa87::handles(cmd) {
-            return mldsa87::ioctl(self, cmd, UserPtr::from_addr(arg));
-        }
         if cmd != IOC_INFO && cmd != IOC_CANCEL && self.key_context_failed.load(Relaxed) {
             return Err(EIO);
+        }
+        if mldsa87::handles(cmd) {
+            return mldsa87::ioctl(self, cmd, UserPtr::from_addr(arg));
         }
         let user = UserPtr::from_addr(arg);
         match read_request(cmd, arg)? {
