@@ -79,7 +79,7 @@ commit = "ad5fa41631b42bfeeb7565cbfda1272f6bfbb306"
 commits = ["ad5fa41631b42bfeeb7565cbfda1272f6bfbb306"]
 why = "Cold-boot M1 Macs (J313/T8103, T6000/T6001): opt-in xart_guard_pins=1 pins up to three pre-Linux SEP-xART lockers rewritten during first Touch ID setup and honors persisted pin entries across reboots (aurora-silicon/linux#2765 remains open)"
 upstream = "cherry-picked from 2de980335244 onto rtb-1 e5ad5200035c; drops once aurora-silicon/linux#2765 lands persistent xART pins upstream"
-note = "back in place of aurora-silicon/linux#7047, so this carry builds the tree that was tested on lab Macs (eadb835e3c4c)"
+note = "aurora-silicon/linux#7047 (below) is built on this commit and lists it in deps; this entry drops with #2765 as above, not with #7047"
 
 [[carry]]
 pr = "aurora-silicon/linux#6639"
@@ -366,7 +366,7 @@ ours = "j415-charger-deep-veto"
 commit = "1ebfc17e5ac73af878135ddc292f47deac9a340f"
 commits = ["1ebfc17e5ac73af878135ddc292f47deac9a340f"]
 deps = ["j415-deep-13-5"]
-why = "15-inch M2 MacBook Air (J415) on the 13.5 stub: on MagSafe the charger stopped supplying the Mac about 2 s into each deep sleep we tried and its return woke it, with or without SSPS on that port. With apple,charger-lost-in-deep-sleep on the MagSafe controller (13.5 tree only; the 27.2 tree deletes it), a charger supplying the Mac through that port turns the sleep into s2idle before the freeze, as an attached display does. A charger pulled during that sleep leaves it in s2idle until it ends; one plugged in during a lid-closed deep sleep isn't covered"
+why = "15-inch M2 MacBook Air (J415) on the 13.5 stub: on MagSafe the charger stopped supplying the Mac about 2 s into each deep sleep we tried and its return woke it, with or without SSPS on that port. With apple,charger-lost-in-deep-sleep on the MagSafe controller (the 13.5 tree; the 27.2 tree keeps it too since fw27-charger-deep-veto), a charger supplying the Mac through that port turns the sleep into s2idle before the freeze, as an attached display does. A charger pulled during that sleep leaves it in s2idle until it ends; one plugged in during a lid-closed deep sleep isn't covered"
 upstream = "aurora-silicon/linux with the J415 results; drops when upstream has an equivalent veto or the drop's cause is fixed"
 
 [[carry]]
@@ -435,7 +435,7 @@ pr = "aurora-silicon/linux#6206"
 commit = "5098e1955ea0655d5012584852d281c71e5c60ad"
 commits = ["5098e1955ea0655d5012584852d281c71e5c60ad"]
 deps = ["aurora-silicon/linux#6634", "aurora-silicon/linux#2837"]
-why = "M1 Pro and M1 Max (T6000, T6001) on 13.5: a deep sleep cut the power of both external display processors without stopping them, so external displays stayed dark until a reboot (omacom/linux-aurora#724), and on J314s 8 of 8 deep sleeps with displays attached ended in a reset. They are now stopped for the sleep and started again at the wake. Known limit: a boot that routes a USB-C display before the display driver registers can still reset in deep sleep; that is aurora-silicon/linux#6723, not carried here"
+why = "M1 Pro and M1 Max (T6000, T6001) on 13.5: a deep sleep cut the power of both external display processors without stopping them, so external displays stayed dark until a reboot (omacom/linux-aurora#724), and on J314s 8 of 8 deep sleeps with displays attached ended in a reset. They are now stopped for the sleep and started again at the wake. A boot that routes a USB-C display before the display driver registers could still reset in deep sleep; aurora-silicon/linux#6723, carried below, routes it only after registration"
 note = "7.3 backport of 04b1533ab1df, as merged to main in fba2eaf9f12c, after rtb-1. It differs only in the HDMI converter: without #2837's tracking there is no dcp_fabric_hdmi_converter_sleep_off(), the GPIO is cleared directly, and a wake with an HDMI display attached waits up to 2 s for its link. Upstream, 7 of 7 J314c sleeps woke at the merged head. J314s slept only at earlier heads, in builds that also had #6208's changes and some of them #6207's, neither carried here: 18 of 21 unlocked and 5 of 5 locked sleeps woke. Drops at the sync that brings it in"
 
 [[carry]]
@@ -463,6 +463,7 @@ note = "the 7.3 backport of #7329 and #7343, merged on release/7.3.0-neo; drops 
 pr = "aurora-silicon/linux#7921"
 commit = "1d50410806784303f53904904e9596d24851db07"
 commits = ["aa3fc55d4132d9579d220b61504a4f546c30a4ea", "6a14ecd751ed2edb4d156fb813f48c08ffccb5c0", "1d50410806784303f53904904e9596d24851db07"]
+deps = ["aurora-silicon/linux#6644", "aurora-silicon/linux#6925", "aurora-silicon/linux#7043", "sleep-sep-prefreeze-veto", "t6041-deep-veto-list"]
 why = "M1 (T8103): the power manager's sleep commands could go unanswered while RTKit RX wasn't serviced; an unhealthy power manager now vetoes deep sleep early instead of a failed wake"
 note = "open 7.3 backport of #7011 and #7674 (both merged to main); drops at the sync that brings them in"
 
@@ -472,13 +473,14 @@ commit = "647aa8c60d4a1ab61ebec68646a1388616f044fa"
 commits = ["647aa8c60d4a1ab61ebec68646a1388616f044fa"]
 deps = ["aurora-silicon/linux#6634"]
 why = "16-inch M1 Max (J316c): the sleep controller is enabled, so a J316c can take a deep sleep"
-upstream = "the J316c deep sleep commit of aurora-silicon/linux#6634 (merged to main in f796d5dc7242), which the #6634 entry above leaves out; drops at the sync that brings #6634 in"
+upstream = "the J316c deep sleep commits of aurora-silicon/linux#6634, 655f4a9f053a and 8c7dd8ca3f66, combined in one commit (merged to main in f796d5dc7242), which the #6634 entry above leaves out; drops at the sync that brings #6634 in"
 
 [[carry]]
 ours = "t600x-display-light-sleep"
 commit = "dac6f0b330f70b9823c623bb3ea7b4bfe049137b"
 commits = ["dac6f0b330f70b9823c623bb3ea7b4bfe049137b"]
-why = "M1 Pro/Max (J314s/c, J316s/c): a deep sleep with an external display already attached hasn't been run with #6206, so such a sleep is now light (s2idle); with nothing attached it stays deep, and #6206 brings the displays back after it"
+deps = ["t8112-dcpext-deep-veto", "dcp-veto-comment"]
+why = "M1 Pro/Max (J314s/c, J316s/c): a deep sleep with an external display already attached hasn't been run with #6206, so such a sleep is now light (s2idle); with nothing attached it stays deep, and #6206 brings the displays back after it. The 14- and 16-inch M2 Pro/Max (J414s/c, J416s/c) include the same file, so their HDMI port (dcpext0) gets the light sleep too, on purpose until a deep sleep with a display attached is tested there"
 upstream = "aurora-silicon/linux with the J314c and M1 Pro results; drops when upstream keeps the external display across deep sleep"
 
 [[carry]]
@@ -522,7 +524,7 @@ upstream = "aurora-silicon/linux as a follow-up to #6723"
 ours = "j413-charger-deep-veto"
 commit = "44cb6044e85fbfb94db7f678c22bf68bdbe15ced"
 commits = ["44cb6044e85fbfb94db7f678c22bf68bdbe15ced"]
-deps = ["j415-charger-deep-veto"]
+deps = ["j415-charger-deep-veto", "j314c-charger-deep-veto"]
 why = "13-inch M2 Air (J413, 13.5): the same MagSafe controller and wiring as J415, so a sleep on MagSafe becomes s2idle (not run on a J413)"
 upstream = "aurora-silicon/linux with the J415 veto; drops when upstream has an equivalent veto or the drop's cause is fixed"
 
@@ -544,7 +546,7 @@ upstream = "aurora-silicon/linux with the M1 results"
 ours = "m5-charger-deep-veto"
 commit = "67d70188b2c4767ac1acc52889e5bcdbcb78faa0"
 commits = ["d86532a8d69367f32ddb427d1e9cb7cd25f2c820", "67d70188b2c4767ac1acc52889e5bcdbcb78faa0"]
-deps = ["j415-charger-deep-veto"]
+deps = ["j415-charger-deep-veto", "j413-charger-deep-veto"]
 why = "13- and 15-inch M5 Air (J813, J815): the MagSafe charger dropped in a deep sleep; with the SN201202x binding property a sleep on MagSafe becomes s2idle (run on J815)"
 upstream = "aurora-silicon/linux with the J815 results, after the J415 veto"
 
@@ -552,8 +554,8 @@ upstream = "aurora-silicon/linux with the J815 results, after the J415 veto"
 ours = "fw27-charger-deep-veto"
 commit = "13d3ffa5e6dd1a32febbae4b172c0dd009b24f34"
 commits = ["13d3ffa5e6dd1a32febbae4b172c0dd009b24f34"]
-deps = ["j413-charger-deep-veto"]
-why = "13- and 15-inch M2 Air on 27.2: the charger drop happens there too, so the 27.2 trees keep the veto"
+deps = ["j413-charger-deep-veto", "m5-charger-deep-veto"]
+why = "13- and 15-inch M2 Air on 27.2: the 27.2 trees keep the MagSafe veto instead of deleting it. The drop on 27.2 was seen on the 15-inch M5 Air (J815, an SN201202x port controller); on J413 and J415 27.2 it has been neither tested nor ruled out, and deep sleep is their default there"
 upstream = "with the J415 and J413 vetoes upstream"
 
 [[carry]]
@@ -589,6 +591,7 @@ note = "merged to main as 9b5fc6c0cd4d; drops at the sync that brings it in"
 pr = "aurora-silicon/linux#8485"
 commit = "c255c9ba1a6a328cdf6e7ab76d5afc28ab6b2e9c"
 commits = ["c255c9ba1a6a328cdf6e7ab76d5afc28ab6b2e9c"]
+deps = ["aurora-silicon/linux#7279"]
 why = "TI port controllers with apple,sleep-ssps: S0 failure recovery works without sleep-ssps-rules"
 note = "item 3 of f58a6e1c0a31 (merged to main) only; drops at the sync that brings #8485 in"
 
@@ -657,7 +660,8 @@ upstream = "with t6001-j314c-sleep-tested's binding proposal"
 pr = "aurora-silicon/linux#7047"
 commit = "66851587fb8d91711911784407fb3d32ea8d858b"
 commits = ["d68c071d52192547767fbb732ffc85b08608cbcd", "66851587fb8d91711911784407fb3d32ea8d858b"]
-why = "M1 Max (J314c, J316c): the Secure Enclave's xART pins are bound by board, and a damaged xART entry is skipped per entry"
+deps = ["xart-pin-7.3"]
+why = "Cold-boot M1 Macs with xart_guard_pins=1: the xART locker pins are bounded by board (J313 two plus one, J314s/J316s and now J314c/J316c one, J293 existing pins only, other boards refused), and a damaged complete entry in the xART list fails the whole list closed, so it can't hide a pin; warm-attach Macs, which never pin, skip such an entry and keep the rest. The SEP diag ABI goes to 4 on every Mac with the driver"
 note = "open, approved; drops at the sync that brings #7047 in"
 
 [[carry]]
@@ -665,21 +669,22 @@ ours = "sep-post-reset"
 commit = "8eb22827ead9081a55ab2442a23a95c9749439e5"
 commits = ["42e5e1f8a618eb09e94226f6a0cbe2919a2958d6", "8eb22827ead9081a55ab2442a23a95c9749439e5"]
 deps = ["aurora-silicon/linux#7047"]
-why = "M1 Max: after an enclave reset, pinned keybags are legacy instead of blocked, and same-boot matching is set up again with torn tails guarded"
+why = "Cold-boot M1 Macs with pins (J313, J314s/J316s, J314c/J316c): after an enclave reset, a pinned keybag counts as legacy instead of blocked, so a verified match can make matching usable in the same boot, and a torn list tail keeps it blocked; warm-attach, read-only and interrupted-setup paths are unchanged"
 upstream = "aurora-silicon/linux as a follow-up to #7047"
 
 [[carry]]
 ours = "sleep-gp-fallback"
 commit = "b03152386d0880a24853ef2dfb896ba95d536c35"
 commits = ["b03152386d0880a24853ef2dfb896ba95d536c35"]
-why = "M3 Max (T6031): without the boot loader's GP PCIe tables the kernel falls back to s2idle instead of a deep sleep that can't wake"
+deps = ["aurora-silicon/linux#7043", "sleep-sep-prefreeze-veto"]
+why = "M3 Pro and M3 Max (T6030, T6031): without the boot loader's GP PCIe tables or windows, a deep sleep becomes s2idle before anything is frozen; before, .begin refused it with -EBUSY after the freeze, the whole suspend failed and the Mac stayed awake"
 upstream = "aurora-silicon/linux, with the host tests"
 
 [[carry]]
 ours = "j316c-charger-deep-veto"
 commit = "625cac89c8ded92f3c6ae0501cb90bda7cb0ac39"
 commits = ["625cac89c8ded92f3c6ae0501cb90bda7cb0ac39"]
-deps = ["j314c-charger-deep-veto", "j316c-sleep-tested"]
+deps = ["j314c-charger-deep-veto", "j316c-sleep-tested", "fw27-charger-deep-veto", "j316c-sd-aspm-no-l1"]
 why = "16-inch M1 Max (J316c): the J314c MagSafe veto on the same controller (not run on a J316c)"
 upstream = "with the J314c veto upstream"
 
@@ -724,7 +729,7 @@ pr = "aurora-silicon/linux#8278"
 commit = "4e75b141ff28b2050e567ae7d2fbefeee9a64ca4"
 commits = ["4e75b141ff28b2050e567ae7d2fbefeee9a64ca4"]
 deps = ["pcie-disk-deep-veto"]
-why = "Every Mac with deep sleep: a disk opened between the veto's first check and the freeze is checked again before the deep sleep cuts its link"
+why = "Every Mac with deep sleep: a disk opened after the veto's first check is checked again from PM_SUSPEND_PREPARE, before port teardown and the deep sleep that cuts its link; one opened after that notifier, in the chain's tail or the freeze, still races the sleep"
 note = "backport of 3e106cf35aa7 (merged to main); drops at the sync that brings #8278 in"
 
 [[carry]]
