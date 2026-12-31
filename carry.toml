@@ -415,3 +415,32 @@ commit = "3f4337c1197e895434bccbff6b3feffc28a24353"
 commits = ["3f4337c1197e895434bccbff6b3feffc28a24353"]
 why = "M3 family: after the compute stamp was renumbered (about every 4 million computes) waits on the first new computes passed at once; on an M3 Max the GPU faulted 1 ms after one and the desktop session was lost"
 note = "merged to main as 83321ec5fe41, after rtb-1; applied as is; drops at the sync that brings it in"
+
+[[carry]]
+pr = "aurora-silicon/linux#6634"
+commit = "95b72183f7e97387ef32dfd6ad76eee0d2261343"
+commits = ["95b72183f7e97387ef32dfd6ad76eee0d2261343"]
+why = "M1 Max (T6001): s2idle, or a deep sleep that is refused, took the power of the second external display processor while its firmware ran, and USB-C displays on it then stayed dark. M1 Pro already has this setting; #6206's M1 Max results rely on it"
+note = "only the commit #6206 names from this PR, not its J316c deep sleep; merged to main in f796d5dc7242, after rtb-1; applied as is; drops at the sync that brings it in"
+
+[[carry]]
+pr = "aurora-silicon/linux#2837"
+commit = "57de1184a02f70e10f7578e12acc32f5fdbf7f01"
+commits = ["57de1184a02f70e10f7578e12acc32f5fdbf7f01"]
+why = "External displays: when the firmware answers a display's release late, the port stayed marked connected and the next connect did nothing, so the display stayed dark. #6206 releases the link before every deep sleep, so a late answer there would leave a USB-C display dark after the wake"
+note = "7.3 backport of 133a42448d08, context only in the driver, with 7b9e05e1c940's comment on its release call and the parts of 74f8def10f27 and 642954fae9f1 that its host tests need folded in; the rest of the PR, its HDMI converter power-down, is not carried; merged to main in fdcb56a28ac5, after rtb-1; drops at the sync that brings it in"
+
+[[carry]]
+pr = "aurora-silicon/linux#6206"
+commit = "5098e1955ea0655d5012584852d281c71e5c60ad"
+commits = ["5098e1955ea0655d5012584852d281c71e5c60ad"]
+deps = ["aurora-silicon/linux#6634", "aurora-silicon/linux#2837"]
+why = "M1 Pro and M1 Max (T6000, T6001) on 13.5: a deep sleep cut the power of both external display processors without stopping them, so external displays stayed dark until a reboot (omacom/linux-aurora#724), and on J314s 8 of 8 deep sleeps with displays attached ended in a reset. They are now stopped for the sleep and started again at the wake. Known limit: a boot that routes a USB-C display before the display driver registers can still reset in deep sleep; that is aurora-silicon/linux#6723, not carried here"
+note = "7.3 backport of 04b1533ab1df, as merged to main in fba2eaf9f12c, after rtb-1. It differs only in the HDMI converter: without #2837's tracking there is no dcp_fabric_hdmi_converter_sleep_off(), the GPIO is cleared directly, and a wake with an HDMI display attached waits up to 2 s for its link. Upstream, 7 of 7 J314c sleeps woke at the merged head. J314s slept only at earlier heads, in builds that also had #6208's changes and some of them #6207's, neither carried here: 18 of 21 unlocked and 5 of 5 locked sleeps woke. Drops at the sync that brings it in"
+
+[[carry]]
+pr = "aurora-silicon/linux#6332"
+commit = "e7dc0a3afcdfb31e26088fc91207968a9d46530c"
+commits = ["e7dc0a3afcdfb31e26088fc91207968a9d46530c"]
+why = "M1 Pro (T6000): waking from a deep sleep logged false uncorrectable hardware errors (EDAC, event-log source 19), seen on J316s on 27.2 and on J314s on 13.5. The source is marked as one the wake latches, so the wake's interrupt is counted instead of reported. The event-log entries of all T6000 sources are added too, so a source that fires is logged with the word read from its entry. T6001 and T6002 get the same properties, but the EDAC driver does not bind to their event logs yet. Known limit: the driver reads and writes the control word of an entry, not its status at +0x4, so a source is not cleared and its interrupt stays masked after the retries, as before; that is aurora-silicon/linux#6986, not carried here"
+note = "merged to main as 8686ba027fc8, after rtb-1; applied as is; drops at the sync that brings it in"
