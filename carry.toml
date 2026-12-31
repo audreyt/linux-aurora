@@ -471,7 +471,7 @@ note = "open 7.3 backport of #7011 and #7674 (both merged to main); drops at the
 ours = "j316c-sleep-controller"
 commit = "647aa8c60d4a1ab61ebec68646a1388616f044fa"
 commits = ["647aa8c60d4a1ab61ebec68646a1388616f044fa"]
-deps = ["aurora-silicon/linux#6634"]
+deps = ["aurora-silicon/linux#6634", "t6001-j314c-sleep-tested"]
 why = "16-inch M1 Max (J316c): the sleep controller is enabled, so a J316c can take a deep sleep"
 upstream = "the J316c deep sleep commits of aurora-silicon/linux#6634, 655f4a9f053a and 8c7dd8ca3f66, combined in one commit (merged to main in f796d5dc7242), which the #6634 entry above leaves out; drops at the sync that brings #6634 in"
 
@@ -524,7 +524,7 @@ upstream = "aurora-silicon/linux as a follow-up to #6723"
 ours = "j413-charger-deep-veto"
 commit = "44cb6044e85fbfb94db7f678c22bf68bdbe15ced"
 commits = ["44cb6044e85fbfb94db7f678c22bf68bdbe15ced"]
-deps = ["j415-charger-deep-veto", "j314c-charger-deep-veto"]
+deps = ["j415-charger-deep-veto", "j314c-charger-deep-veto", "sleep-default-s2idle"]
 why = "13-inch M2 Air (J413, 13.5): the same MagSafe controller and wiring as J415, so a sleep on MagSafe becomes s2idle (not run on a J413)"
 upstream = "aurora-silicon/linux with the J415 veto; drops when upstream has an equivalent veto or the drop's cause is fixed"
 
@@ -669,14 +669,14 @@ ours = "sep-post-reset"
 commit = "8eb22827ead9081a55ab2442a23a95c9749439e5"
 commits = ["42e5e1f8a618eb09e94226f6a0cbe2919a2958d6", "8eb22827ead9081a55ab2442a23a95c9749439e5"]
 deps = ["aurora-silicon/linux#7047"]
-why = "Cold-boot M1 Macs with pins (J313, J314s/J316s, J314c/J316c): after an enclave reset, a pinned keybag counts as legacy instead of blocked, so a verified match can make matching usable in the same boot, and a torn list tail keeps it blocked; warm-attach, read-only and interrupted-setup paths are unchanged"
+why = "Cold-boot M1 Macs with pins (J313, J314s/J316s, J314c/J316c, and J293 with existing pins): after an enclave reset, a pinned keybag counts as legacy instead of blocked, so a verified match can make matching usable in the same boot, and a torn list tail keeps it blocked; warm-attach, read-only and interrupted-setup paths are unchanged"
 upstream = "aurora-silicon/linux as a follow-up to #7047"
 
 [[carry]]
 ours = "sleep-gp-fallback"
 commit = "b03152386d0880a24853ef2dfb896ba95d536c35"
 commits = ["b03152386d0880a24853ef2dfb896ba95d536c35"]
-deps = ["aurora-silicon/linux#7043", "sleep-sep-prefreeze-veto"]
+deps = ["aurora-silicon/linux#7043", "sleep-sep-prefreeze-veto", "aurora-silicon/linux#7921", "t6041-deep-veto-list"]
 why = "M3 Pro and M3 Max (T6030, T6031): without the boot loader's GP PCIe tables or windows, a deep sleep becomes s2idle before anything is frozen; before, .begin refused it with -EBUSY after the freeze, the whole suspend failed and the Mac stayed awake"
 upstream = "aurora-silicon/linux, with the host tests"
 
@@ -714,6 +714,7 @@ note = "merged to main; the second commit's D-PHY entries are already here from 
 pr = "aurora-silicon/linux#8356"
 commit = "7bab15bf156a717c83e6ebbd532f7e6ea1811857"
 commits = ["7bab15bf156a717c83e6ebbd532f7e6ea1811857"]
+deps = ["aurora-silicon/linux#6935"]
 why = "M3 (T8122): cold PCIe ports come up in noirq resume"
 note = "merged to main as 0c3f2d9df26f; drops at the sync that brings it in"
 
@@ -736,6 +737,7 @@ note = "backport of 3e106cf35aa7 (merged to main); drops at the sync that brings
 pr = "aurora-silicon/linux#7958"
 commit = "225961f255576e6594d757a0f696444f15bc7333"
 commits = ["f32802f552a097814f4f57e1c69975f78f05cecb", "347c9ebc8cab38b1abdbcefeb6110a3ca0b4eecf", "225961f255576e6594d757a0f696444f15bc7333"]
+deps = ["aurora-silicon/linux#2151"]
 why = "Backlight: a panel that goes off before its level is registered is remembered, and an early power-on is reported"
 note = "merged to main; drops at the sync that brings #7958 in"
 
